@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Team roster: signed-in users can read any team doc (needed after login).
+    // Writes only via Admin SDK / Console (seed script).
+    match /teams/{teamId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // Live investigation + crisis bus — MUST stay open for the event.
+    // Admin console is password-gated in the app, not via Firebase Auth
+    // (demo auth / Netlify broadcast writes as unauthenticated clients).
+    match /investigation/{docId} {
+      allow read, write: if true;
+    }
+
+    match /investigationTeams/{teamId} {
+      allow read, write: if true;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
